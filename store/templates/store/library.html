@@ -3,5 +3,24 @@
 {% load static %}
 
 {% block body %}
-<h1 class="hi-element">YOUR Library</h1>
+
+{% if books %}
+{% for book in books %}
+    <div style="background-color:red; padding:10px; margin-bottom:10px; border-radius:5px; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+       <strong> Title:</strong>{{ book.title }}<br>
+        <strong>Author:</strong> {{ book.author }}<br>
+       <strong> Category:</strong> {{ book.category }}<br>
+       <strong>pages: </strong>{{ book.pages }}<br>
+        <a href="{{ book.preview }}">Click Me</a>
+        <form action="{% url 'delete_it' book.id %}" method="POST">
+            {% csrf_token %}
+            <input type="submit" value="DELETE"></input>
+        </form>
+    </div>
+{% endfor %}
+{% else %}
+    <h1 class="empty">This Library is empty</h1>
+{% endif  %}
+
+    
 {% endblock %}

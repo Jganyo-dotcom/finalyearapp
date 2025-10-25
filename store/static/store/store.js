@@ -1,4 +1,5 @@
 document.addEventListener('DOMContentLoaded', function(){
+    // This is to query the info on the topic using the buttons
     let topic = document.querySelector('.topic')
     console.log('ready')
     document.querySelectorAll('.custom').forEach (function(button){
@@ -21,14 +22,15 @@ document.addEventListener('DOMContentLoaded', function(){
              
                newdiv = document.createElement('div')
                newbtn = document.createElement('button')
+               newdiv.className = 'searches'
                newbtn.textContent = 'Add to Library';
                newbtn.className = "btn btn-sm btn-outline-primary mt-2 my-library"
                topic.innerHTML = area
                
     newdiv.innerHTML = `
-            <strong>Title:</strong> ${name}<br>
-            <strong>Link:</strong> <a href="${link}" target="_blank" rel="noopener noreferrer">View Article</a><br>
-            <strong>Authors:</strong> ${writter}
+            <strong>Title:</strong> <strong class="title">${name}</strong><br>
+            <strong>Link:</strong> <strong class="preview_link"> <a href='${link}' target='_blank'>Click to preview</a></strong><br>
+            <strong>Authors:</strong> <strong class="aurthor">${writter}</strong>
             `;
 
 
@@ -49,7 +51,102 @@ document.addEventListener('DOMContentLoaded', function(){
         
     })
 
+    function getCookie(name) {
+    let cookieValue = null;
+    if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+            const cookie = cookies[i].trim();
+            // Does this cookie string begin with the name we want?
+            if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                break;
+            }
+        }
+    }
+    return cookieValue;
+}
+
+   // This is to add the book to your book library
+    function add_to_library(div){
+        if(!div){
+            console.log('none found')
+            return;
+        }else{
+        let title = div.querySelector('.title').innerHTML
+        
+        let author = div.querySelector('.aurthor').innerHTML
+        let preview = div.querySelector('.preview_link').innerHTML
+        let info = div.querySelector('.info_link').innerHTML
+        let pages = div.querySelector('.pages').innerHTML
+        let Category = div.querySelector('.cat').innerHTML
+        
     
+        let description = div.querySelector('.description').innerHTML
+        const csrftoken = getCookie('csrftoken');
+        fetch("/store/add_book/",{
+            method : "POST",
+            headers:{
+                "Content-Type" : "application/json",
+                "X-CSRFToken": csrftoken
+            },
+            body :JSON.stringify({
+                title : title,
+                author : author,
+                preview: `<a href='${preview}'></a>`,
+                info:`<a href='${info}'></a>`,
+                pages :pages,
+                Category : Category,
+                description :description
+
+            })
+            
+        })
+        .then(response => response.json())
+        .then(data=>{
+            alert(`${data.message}`)
+        })
+
+    }
+}
+
+//for topic library 
+
+function add_to_library_topic(div){
+        if(!div){
+            console.log('none found')
+            return;
+        }else{
+        let title = div.querySelector('.title').innerHTML
+        
+        let author = div.querySelector('.aurthor').innerHTML 
+        let preview = div.querySelector('.preview_link').innerHTML
+
+        const csrftoken = getCookie('csrftoken');
+        fetch("/store/add_topic/",{
+            method : "POST",
+            headers:{
+                "Content-Type" : "application/json",
+                "X-CSRFToken": csrftoken
+            },
+            body :JSON.stringify({
+                title : title,
+                author : author,
+                preview: `<a href='${preview}'></a>`,
+                
+                
+            })
+            
+        })
+        .then(response => response.json())
+        .then(data=>{
+            alert(`${data.message}`)
+        })
+
+    }
+}
+      
+    // This is the query using the search box for the topic
     const search_btn = document.querySelector('#searchtopic')
     if (search_btn){
         search_btn.onclick = function(){
@@ -75,15 +172,17 @@ document.addEventListener('DOMContentLoaded', function(){
                     const link = item.url || 'not avalable'
                     
                     newdiv = document.createElement('div')
+                    newdiv.className = 'searches'
                     newbtn = document.createElement('button')
                     newbtn.textContent = 'Add to Library'
                     newbtn.className = "btn btn-sm btn-outline-primary mt-2 my-library"
                     
             newdiv.innerHTML = `
-            <strong>Title:</strong> ${name}<br>
-            <strong>Link:</strong> <a href="${link}" target="_blank" rel="noopener noreferrer">View Article</a><br>
-            <strong>Authors:</strong> ${writter}
-            `;
+            Title:<strong class="title"> ${name}</strong><br>
+            Link: <strong class="preview_link"><a href="${link}" target="_blank" rel="noopener noreferrer">View Article</a></strong><br>
+            Authors:<strong class="aurthor">${writter}</strong>
+            ` ;
+            
 
 
             newdiv.appendChild(newbtn)
@@ -104,8 +203,9 @@ document.addEventListener('DOMContentLoaded', function(){
 
     }
 
-    
-
+            // This is the querry on the book title using the search box
+            let search_btn_two = document.querySelector("#searchbook-btn")
+            if(search_btn_two){
             document.querySelector('#searchbook-btn').onclick = function(){
                 let book_title = document.querySelector('#searchBook-value').value
                  
@@ -134,16 +234,17 @@ document.addEventListener('DOMContentLoaded', function(){
                         let newbtn = document.createElement('button')
                         newbtn.textContent = 'Add to library'
                         newbtn.className = "btn btn-sm btn-outline-primary mt-2 my-library"
+                        newdiv.className = "i_contain_search_results"
                         newdiv.innerHTML = `
-                        <strong>Title:</strong> ${title}<br>
-                        <strong>Author:</strong> ${author}<br>
-                        <strong>Preview link:</strong> <a href='${preview_link}' target='_blank'>Click to preview</a><br>
-                        <strong>Info link:</strong> <a href='${info_link}' target='_blank'>More info</a><br>
-                        <strong>Language:</strong> ${lang}<br>
-                        <strong>Category:</strong> ${categories}<br>
-                        <strong>Total pages:</strong> ${pageCount}<br>
+                        Title:<strong class="title"> ${title}</strong><br>
+                        Author:<strong class="aurthor"> ${author}</strong><br>
+                        Preview link:<strong class="preview_link"> <a href='${preview_link}' target='_blank'>Click to preview</a></strong><br>
+                        Info link:<strong class="info_link"> <a href='${info_link}' target='_blank'>More info</a><br>
+                        Language:<strong class="lang"> ${lang}</strong><br>
+                        Category:<strong class="cat"> ${categories}</strong><br>
+                        Total pages:<strong class="pages"> ${pageCount}</strong><br>
                         <hr>
-                        <strong>Description:</strong> ${description}
+                        Description: <strong class="description">${description}</strong>
                         `;
 
                         
@@ -162,12 +263,13 @@ document.addEventListener('DOMContentLoaded', function(){
                 }
                 
             }
-
-            document.querySelectorAll('.typeBook').forEach(button =>{
+        }
+                // This is the querry on the book title usong the buttons 
+                document.querySelectorAll('.typeBook').forEach(button =>{
                 let book_title =button.dataset.info
                 button.onclick = function(){
 
-                     document.querySelector('.info_on_topic').innerHTML = `<h1>Loading please wait ...<h1>`
+                    document.querySelector('.info_on_topic').innerHTML = `<h1>Loading please wait ...<h1>`
                     fetch(`https://www.googleapis.com/books/v1/volumes?q=${book_title}`)
                     .then(response =>response.json())
                     .then(data=>{
@@ -186,19 +288,19 @@ document.addEventListener('DOMContentLoaded', function(){
 
                         let newdiv = document.createElement('div')
                         let newbtn = document.createElement('button')
-
+                        newdiv.className = 'searches'
                         newbtn.textContent = "Add to Library";
                         newbtn.className = "btn btn-sm btn-outline-primary mt-2 my-library";
                         newdiv.innerHTML = `
-                        <strong>Title:</strong> ${title}<br>
-                        <strong>Author:</strong> ${author}<br>
-                        <strong>Preview link:</strong> <a href='${preview_link}' target='_blank'>Click to preview</a><br>
-                        <strong>Info link:</strong> <a href='${info_link}' target='_blank'>More info</a><br>
-                        <strong>Language:</strong> ${lang}<br>
-                        <strong>Category:</strong> ${categories}<br>
-                        <strong>Total pages:</strong> ${pageCount}<br>
+                        Title:<strong class="title"> ${title}</strong><br>
+                        Author:<strong class="aurthor"> ${author}</strong><br>
+                        Preview link:<strong class="preview_link"> <a href='${preview_link}' target='_blank'>Click to preview</a></strong><br>
+                        Info link:<strong class="info_link"> <a href='${info_link}' target='_blank'>More info</a><br>
+                        Language:<strong class="lang"> ${lang}</strong><br>
+                        Category:<strong class="cat"> ${categories}</strong><br>
+                        Total pages:<strong class="pages"> ${pageCount}</strong><br>
                         <hr>
-                        <strong>Description:</strong> ${description}
+                        Description: <strong class="description">${description}</strong>
                         `;
 
                         newdiv.appendChild(newbtn)
@@ -213,14 +315,41 @@ document.addEventListener('DOMContentLoaded', function(){
                         console.error('error :', error)
                     })
                 }
+            
                 
 
             })
 
-            document.querySelectorAll('.my-library').forEach(button =>{
-                button.onclick = function(){
-                    alert('not yet implemented')
-                }
-            })
+           
+// adding the said book to the library
+let div = document.querySelector('.info_on_topic')
+if(div){
+document.querySelector('.info_on_topic').addEventListener('click', (e)=>{
+    if(e.target.classList.contains('my-library')){
+        let div = e.target.closest('.searches')
+        if(!div){
+            let div = e.target.closest('.i_contain_search_results')
+            add_to_library(div)
+        }else{add_to_library(div)}
+        
+        
+        
+    }
+})
+}
+
+// adding the said topic to the library
+ document.querySelector('.info').addEventListener('click', (e)=>{
+    if(e.target.classList.contains('my-library')){
+        let div = e.target.closest('.searches')
+        if(!div){
+            let div = e.target.closest('.searches')
+            add_to_library_topic(div)
+        }else{add_to_library_topic(div)}
+        
+        
+        
+    }
+})
     
 })

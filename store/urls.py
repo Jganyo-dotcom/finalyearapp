@@ -10,7 +10,12 @@ urlpatterns = [
     path('register', views.register, name='register'),
     path('topics', views.topics, name = 'topics'),
     path('books', views.books, name = 'books'),
-    path('my_library', views.library, name = 'library')
+    path('add_book/', views.add_book , name='add_book'),
+    path('add_topic/', views.add_topic, name='add_topic'),
+    path('my_library', views.library, name = 'library'),
+    path('my_topic_lib', views.topic_library, name="topic_lib"),
+    path('delete_it/<str:book_id>/', views.delete, name="delete_it"),
+    path('delete_topic/<str:book_id>/', views.delete_topic, name="delete_topic")
 ]
 
    

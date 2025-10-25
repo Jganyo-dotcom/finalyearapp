@@ -19,7 +19,7 @@
 <div class="d-flex my-menu">
   <a href="{% url 'books' %}"  class="me-3">BOOKS</a>
   <a href="{% url 'topics' %}" class="me-3">TOPICS</a>
-  <a href=# class="me-3">RENT STORE</a>
+  
   {% if not user.is_authenticated %}
       <a href="{% url 'register_view' %}" class="me-3">REGISTER</a>
       <a href="{% url 'login_view' %}" class="me-3">LOGIN</a>
@@ -30,6 +30,7 @@
 <div class="d-flex my-menu">
   <a href="{% url 'library' %}"  class="me-3">Library</a>
   <a href="{% url 'logout' %}" class="me-3">Logout</a>
+  <a href="{% url 'topic_lib' %}" class="me-3">Topic Lib</a>
 </div>
 
 {% endif %}
