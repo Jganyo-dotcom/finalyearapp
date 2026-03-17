@@ -1,82 +1,86 @@
 FinalYearApp
 Overview
+FinalYearApp is a full‑stack tool built to solve a common problem in research: the disconnect between finding literature and finding the datasets that support it. Most applications focus on one or the other, but this platform bridges that gap. It allows users to search for, organize, and track both published books (via the Google Books API) and research datasets (via the Harvard Dataverse API) in one place.
 
-FinalYearApp is a full-stack web application designed to assist students and researchers in discovering, organizing, and managing academic resources. Built using Django for the backend and vanilla JavaScript for the frontend, the project integrates two external APIs: Harvard Dataverse for datasets and Google Books API for book information. The application allows users to perform dynamic searches for both books and research datasets, view results in a visually organized manner, and save items to personal libraries. By combining multiple sources of academic information in a single platform, FinalYearApp provides a streamlined, research-focused experience that is both practical and user-friendly.
-
-Users can log in or register to access their personal accounts. Once authenticated, they can search topics or books using dedicated search boxes or predefined category buttons. The search results are displayed dynamically, allowing users to preview, explore, and add items to their libraries without refreshing the page. The app also provides the ability to delete items, ensuring users maintain complete control over their personal collections.
+The app functions like a digital research workstation. Users can run real‑time searches, preview academic summaries, and save resources to their personal collections. By combining a Django backend with a JavaScript frontend, the application delivers a smooth, single‑page experience without constant reloads.
 
 Distinctiveness and Complexity
+Distinctiveness
+FinalYearApp stands apart from standard CS50W projects such as Network or Commerce because of its specialized objective and data integration. While those projects focus on social interaction or e‑commerce, this app is a productivity and data‑aggregation tool for academic research.
 
-Distinctiveness:
+Its distinctiveness comes from dual API integration. Instead of relying only on an internal database, FinalYearApp connects to two large external repositories: Harvard Dataverse and Google Books. The backend normalizes data from both sources, while the frontend presents it consistently. The dual‑library system allows users to manage books and datasets separately, each with unique metadata and relationships.
 
-FinalYearApp is distinctive because it goes beyond a typical CRUD application or standard student project. It combines two major external APIs to offer a dual-functionality platform: managing both research datasets and books. Most projects in CS50W involve simple database-driven operations; this project integrates external data sources in real-time and dynamically renders them on the client side. Additionally, it provides a dual-library system, one for books and one for research topics, allowing users to organize different types of resources independently.
+Complexity
+The project’s complexity is evident in several areas:
 
-Complexity:
+Backend logic and data safety: Django models (Library and Library_on_topic) are tied to users with foreign keys. Custom logic prevents duplicate entries and validates URLs from the Harvard API to ensure they are safe and correctly formatted.
 
-The project’s complexity arises from both the backend and frontend components. On the backend, multiple Django models (Library and Library_on_topic) handle user-specific data, while views manage authentication, AJAX requests, duplicate prevention, and data validation. The backend also parses URLs from API responses to ensure stored links are functional and safe. On the frontend, dynamic JavaScript renders search results, creates HTML elements on-the-fly, and manages asynchronous communication with the server using fetch and CSRF tokens. Event delegation handles user interactions, allowing seamless addition of items to the library and providing a smooth, interactive experience.
+Asynchronous JavaScript: The frontend, powered by app.js, manages fetch requests to external APIs and Django endpoints. Asynchronous programming ensures smooth handling of delays, with loading states instead of frozen screens.
 
-Furthermore, the app implements real-time updates, user-specific filtering, and interactive interfaces, which significantly increase its architectural and implementation complexity compared to standard course projects. The combination of external API integration, multiple relational database models, dynamic frontend rendering, and user authentication makes this project both distinctive and complex in the context of CS50W.
+Dynamic rendering and event delegation: Search results are built dynamically in the DOM. Event delegation allows one listener to handle actions like save or delete across multiple generated items.
+
+Security: CSRF protection is enforced for all AJAX requests. Django’s authentication system ensures that each user’s library remains private and secure.
+
+By combining live external data, a reactive frontend, and a secure backend, FinalYearApp goes far beyond a standard CRUD application.
 
 File Structure and Contents
+manage.py: Django management script
 
-manage.py – Django management script.
+requirements.txt: Python packages required (Django, requests)
 
-requirements.txt – Contains all Python packages required to run the application (e.g., Django, requests).
+store/models.py: Defines User, Library, and Library_on_topic models
 
-store/models.py – Defines database models: User, Library for books, and Library_on_topic for datasets.
+store/views.py: Handles authentication, page rendering, and JSON requests
 
-store/views.py – Contains all view functions, including page rendering, user authentication, adding/deleting items, and handling JSON POST requests from the frontend.
+store/urls.py: Maps URL paths to views
 
-store/urls.py – Maps URL paths to view functions.
+store/static/store/app.js: Frontend logic for fetching data, rendering HTML, and managing libraries
 
-store/static/store/app.js – Handles frontend logic: fetching search results from APIs, dynamically creating HTML elements, handling library additions, and sending AJAX POST requests.
+store/templates/layout.html: Base template with navigation and styling
 
-store/templates/ – Contains HTML templates for index, topics, books, libraries, login, registration, and error pages.
+store/templates/index.html: Homepage and navigation hub
+
+store/templates/login.html and register.html: User authentication forms
+
+store/templates/books.html and topics.html: Containers for search tools where JavaScript injects results
+
+store/templates/topic_lib.html and book_lib.html: Display user’s saved items, with empty‑library messages
+
+store/templates/error.html: Displays error messages when something goes wrong
 
 How to Run the Application
+Clone the repository
 
-Clone the repository:
-
+Code
 git clone https://github.com/Jganyo-dotcom/finalyearapp.git
 cd finalyearapp
+Create and activate a virtual environment
 
+Code
+python -m venv venv
+source venv/bin/activate # macOS/Linux
+venv\Scripts\activate # Windows
+Install dependencies
 
-Create and activate a virtual environment:
-
-python3 -m venv venv
-source venv/bin/activate       # macOS/Linux
-venv\Scripts\activate          # Windows
-
-
-Install dependencies:
-
+Code
 pip install -r requirements.txt
+Apply database migrations
 
-
-Apply database migrations:
-
+Code
 python manage.py migrate
+Run the development server
 
-
-Run the development server:
-
+Code
 python manage.py runserver
+Visit the site at
 
-
-Open your browser and navigate to:
-
-http://127.0.0.1:8000/
-
+Code
+http://127.0.0.1:8000/store
 Additional Information
+Responsiveness: Built with Bootstrap’s grid system for mobile and desktop compatibility.
 
-Dual Libraries: Users can maintain separate libraries for books and research topics. Each library is user-specific and prevents duplicate entries.
+API error handling: If Google Books or Harvard Dataverse APIs are slow or unavailable, the app displays helpful messages instead of breaking.
 
-Dynamic Search: All search results are fetched in real-time from external APIs and rendered dynamically using JavaScript without page reloads.
+Dual libraries: Separate collections for books and datasets, with duplicate prevention.
 
-Security: The app uses CSRF tokens for AJAX requests and ensures user authentication for library management.
-
-Practical Use: This application is designed for academic research and demonstrates how multiple APIs can be combined in a single platform.
-
-Future Enhancements: Features such as WebSocket-based real-time updates, advanced filtering, and user notes could be added to further enhance the system.
-
-FinalYearApp demonstrates a highly interactive full-stack application that is both practical and technically challenging. Its integration of multiple external APIs, dynamic frontend rendering, dual-library management, and user authentication make it a complex and distinctive project well-suited to satisfy the CS50W final project requirements.
+Security: CSRF protection and authentication ensure safe, private user spaces.
